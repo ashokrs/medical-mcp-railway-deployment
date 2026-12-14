@@ -292,7 +292,17 @@
         .search-form {
             display: none;
             margin-top: 2rem;
+            padding: 2rem;
             animation: slideInUp 0.5s ease-out;
+            scroll-margin-top: 6rem; /* keep the form clear of the fixed header when scrolled to */
+        }
+
+        .search-form h3 {
+            margin-bottom: 1.25rem;
+        }
+
+        .breast-cancer-dashboard {
+            scroll-margin-top: 6rem;
         }
 
         .search-form.active {
@@ -337,6 +347,18 @@
             grid-template-columns: 1fr auto auto;
             gap: 1rem;
             align-items: end;
+        }
+
+        /* Fields in a row sit on the same baseline as the Search button */
+        .form-row .form-group {
+            margin-bottom: 0;
+        }
+
+        .form-row .btn {
+            padding-top: calc(0.75rem + 1px); /* + 1px to match the inputs' border */
+            padding-bottom: calc(0.75rem + 1px);
+            justify-content: center;
+            white-space: nowrap;
         }
 
         .btn {
@@ -1068,7 +1090,7 @@
         }
 
         // Tool selection
-        function selectTool(toolType) {
+        function selectTool(toolType, scrollToPanel = true) {
             if (isLoading) return;
 
             console.log(`🔧 Selecting tool: ${toolType}`);
@@ -1096,6 +1118,14 @@
             // Clear previous results
             clearResults();
             currentTool = toolType;
+
+            // The form opens below all the tool cards, often off screen, so bring it into view
+            if (scrollToPanel) {
+                const panel = toolType === 'breast-cancer'
+                    ? breastCancerDashboard
+                    : document.getElementById(`${toolType}-form`);
+                if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
         }
 
         // Show loading state
@@ -1636,7 +1666,7 @@
             await healthCheck();
             
             // Auto-select first tool
-            selectTool('drug-search');
+            selectTool('drug-search', false);
             
             // Add smooth scrolling
             document.querySelectorAll('a[href^="#"]').forEach(anchor => {
