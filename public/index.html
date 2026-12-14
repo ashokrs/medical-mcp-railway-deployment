@@ -843,6 +843,25 @@
                 </div>
             </div>
 
+            <!-- Breast Cancer Dashboard -->
+            <div id="breast-cancer-dashboard" class="breast-cancer-dashboard glass-card">
+                <div class="dashboard-card glass-card">
+                    <h4><i class="fas fa-pills"></i> Common Treatments</h4>
+                    <button onclick="loadBreastCancerDrugs()" class="btn btn-primary">Load Drug Information</button>
+                    <div id="bc-drugs-results"></div>
+                </div>
+                <div class="dashboard-card glass-card">
+                    <h4><i class="fas fa-chart-bar"></i> Statistics & Epidemiology</h4>
+                    <button onclick="loadBreastCancerStats()" class="btn btn-primary">Load Statistics</button>
+                    <div id="bc-stats-results"></div>
+                </div>
+                <div class="dashboard-card glass-card">
+                    <h4><i class="fas fa-microscope"></i> Latest Research</h4>
+                    <button onclick="loadBreastCancerResearch()" class="btn btn-primary">Load Research</button>
+                    <div id="bc-research-results"></div>
+                </div>
+            </div>
+
             <!-- Drug Search Form -->
             <form id="drug-search-form" class="search-form glass-card">
                 <h3><i class="fas fa-pills"></i> Drug Information Search</h3>
@@ -920,25 +939,6 @@
                     </button>
                 </div>
             </form>
-
-            <!-- Breast Cancer Dashboard -->
-            <div id="breast-cancer-dashboard" class="breast-cancer-dashboard glass-card">
-                <div class="dashboard-card glass-card">
-                    <h4><i class="fas fa-pills"></i> Common Treatments</h4>
-                    <button onclick="loadBreastCancerDrugs()" class="btn btn-primary">Load Drug Information</button>
-                    <div id="bc-drugs-results"></div>
-                </div>
-                <div class="dashboard-card glass-card">
-                    <h4><i class="fas fa-chart-bar"></i> Statistics & Epidemiology</h4>
-                    <button onclick="loadBreastCancerStats()" class="btn btn-primary">Load Statistics</button>
-                    <div id="bc-stats-results"></div>
-                </div>
-                <div class="dashboard-card glass-card">
-                    <h4><i class="fas fa-microscope"></i> Latest Research</h4>
-                    <button onclick="loadBreastCancerResearch()" class="btn btn-primary">Load Research</button>
-                    <div id="bc-research-results"></div>
-                </div>
-            </div>
 
             <!-- Loading -->
             <div id="loading" class="loading">
@@ -1090,6 +1090,8 @@
         }
 
         // Tool selection
+        let lastSearchTool = 'drug-search';
+
         function selectTool(toolType, scrollToPanel = true) {
             if (isLoading) return;
 
@@ -1099,17 +1101,18 @@
             toolCards.forEach(card => card.classList.remove('active'));
             document.querySelector(`.${toolType}`).classList.add('active');
 
-            // Hide all forms and show selected
-            searchForms.forEach(form => form.classList.remove('active'));
-            breastCancerDashboard.classList.remove('active');
-            
+            // Search forms are tabs; the breast cancer dashboard stays open once opened,
+            // with the search form underneath it, so its columns aren't lost when searching.
             if (toolType === 'breast-cancer') {
                 console.log('📊 Showing breast cancer dashboard');
                 breastCancerDashboard.classList.add('active');
+                document.getElementById(`${lastSearchTool}-form`).classList.add('active');
             } else {
+                searchForms.forEach(form => form.classList.remove('active'));
                 const formElement = document.getElementById(`${toolType}-form`);
                 if (formElement) {
                     formElement.classList.add('active');
+                    lastSearchTool = toolType;
                 } else {
                     console.error(`❌ Form not found: ${toolType}-form`);
                 }
