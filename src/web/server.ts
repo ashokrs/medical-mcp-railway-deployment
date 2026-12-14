@@ -274,24 +274,26 @@ app.post('/api/breast-cancer/drugs', async (_req, res) => {
 
 app.post('/api/breast-cancer/statistics', async (req, res) => {
     try {
+        // WHO GHO searches indicator names, so these must match real WHO indicator names.
         const indicators = [
-            'breast cancer incidence',
-            'breast cancer mortality', 
-            'breast cancer survival rate',
-            'breast cancer screening coverage'
+            { label: 'Breast cancer 5-year survival', indicator: 'Cancer survival for those diagnosed with breast cancer' },
+            { label: 'Breast cancer death rate', indicator: 'Age-standardized death rates, breast cancer' },
+            { label: 'Breast cancer disease burden (DALYs)', indicator: 'Age-standardized DALYs, breast cancer' }
         ];
         
         const { country = 'USA' } = req.body;
         
         const results = await Promise.allSettled(
-            indicators.map(indicator => 
+            indicators.map(({ indicator }) => 
                 medicalMCP.getHealthStatistics(indicator, country, 5)
             )
         );
 
         const successfulResults = results
-            .filter(result => result.status === 'fulfilled')
-            .map(result => (result as PromiseFulfilledResult<any>).value);
+            .map((result, i) => result.status === 'fulfilled'
+                ? { ...(result as PromiseFulfilledResult<any>).value, label: indicators[i].label }
+                : null)
+            .filter(Boolean);
 
         return res.json({
             success: true,
@@ -317,11 +319,13 @@ app.post('/api/breast-cancer/research', async (_req, res) => {
             'BRCA1 BRCA2 breast cancer hereditary'
         ];
         
-        const results = await Promise.allSettled(
-            researchTopics.map(topic => 
-                medicalMCP.searchMedicalLiterature(topic, 5)
-            )
-        );
+        // Run one topic at a time: each PubMed search makes several requests, and
+        // PubMed allows only 3 requests/second without an NCBI_API_KEY.
+        const results: PromiseSettledResult<any>[] = [];
+        for (const topic of researchTopics) {
+            const [result] = await Promise.allSettled([medicalMCP.searchMedicalLiterature(topic, 5)]);
+            results.push(result);
+        }
 
         const successfulResults = results
             .filter(result => result.status === 'fulfilled')

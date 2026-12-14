@@ -597,6 +597,20 @@
             animation: fadeInUp 0.5s ease-out;
         }
 
+        .bc-clickable {
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .bc-clickable:hover,
+        .bc-clickable:focus,
+        .bc-clickable.bc-selected {
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+            outline: none;
+        }
+
         .dashboard-card {
             padding: 1.5rem;
             min-height: 300px;
@@ -1344,6 +1358,29 @@
         });
 
         // Breast cancer dashboard functions
+        // Breast cancer dashboard: keep loaded data so each card can open its details below
+        const bcData = { drugs: [], stats: [], research: [] };
+
+        function showBcDetails(kind, index) {
+            const data = bcData[kind] && bcData[kind][index];
+            if (!data) return;
+            hideError();
+            if (kind === 'drugs') {
+                showResults(`Breast cancer treatment: "${data.query}"`, data, data.total);
+                formatDrugResults(data);
+            } else if (kind === 'stats') {
+                showResults(`Breast cancer statistics: ${data.label || data.indicator} (${data.country})`, data, data.total);
+                formatHealthResults(data);
+            } else {
+                showResults(`Breast cancer research: "${data.query}"`, data, data.total);
+                formatLiteratureResults(data);
+            }
+            document.querySelectorAll('.bc-clickable').forEach(el => el.classList.remove('bc-selected'));
+            const card = document.querySelector(`.bc-clickable[onclick="showBcDetails('${kind}', ${index})"]`);
+            if (card) card.classList.add('bc-selected');
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
         async function loadBreastCancerDrugs() {
             const container = document.getElementById('bc-drugs-results');
             container.innerHTML = '<div class="spinner" style="width: 20px; height: 20px;"></div>';
@@ -1356,8 +1393,9 @@
                 if (response.success) {
                     if (response.data.length > 0) {
                         // Data found - show drug information
-                        container.innerHTML = response.data.slice(0, 3).map(drugData => `
-                            <div class="result-item" style="margin: 0.5rem 0; padding: 1rem; background: rgba(37, 99, 235, 0.05); border-radius: 8px;">
+                        bcData.drugs = response.data;
+                        container.innerHTML = response.data.slice(0, 3).map((drugData, i) => `
+                            <div class="result-item bc-clickable" onclick="showBcDetails('drugs', ${i})" tabindex="0" title="Show details below" style="margin: 0.5rem 0; padding: 1rem; background: rgba(37, 99, 235, 0.05); border-radius: 8px;">
                                 <h5 style="margin: 0 0 0.5rem 0; color: var(--text-primary);">${drugData.query}</h5>
                                 <div style="font-size: 0.8rem; color: var(--text-secondary);">
                                     ${drugData.total} drugs found
@@ -1433,9 +1471,10 @@
                 if (response.success) {
                     if (response.data.length > 0) {
                         // Data found - show statistics
-                        container.innerHTML = response.data.slice(0, 3).map(statData => `
-                            <div class="result-item" style="margin: 0.5rem 0; padding: 1rem; background: rgba(16, 185, 129, 0.05); border-radius: 8px;">
-                                <h5 style="margin: 0 0 0.5rem 0; color: var(--text-primary);">${statData.indicator}</h5>
+                        bcData.stats = response.data;
+                        container.innerHTML = response.data.slice(0, 3).map((statData, i) => `
+                            <div class="result-item bc-clickable" onclick="showBcDetails('stats', ${i})" tabindex="0" title="Show details below" style="margin: 0.5rem 0; padding: 1rem; background: rgba(16, 185, 129, 0.05); border-radius: 8px;">
+                                <h5 style="margin: 0 0 0.5rem 0; color: var(--text-primary);">${statData.label || statData.indicator}</h5>
                                 <div style="font-size: 0.8rem; color: var(--text-secondary);">
                                     ${statData.total} data points found
                                 </div>
@@ -1493,8 +1532,9 @@
                 if (response.success) {
                     if (response.data.length > 0) {
                         // Data found - show research articles
-                        container.innerHTML = response.data.slice(0, 3).map(researchData => `
-                            <div class="result-item" style="margin: 0.5rem 0; padding: 1rem; background: rgba(139, 92, 246, 0.05); border-radius: 8px;">
+                        bcData.research = response.data;
+                        container.innerHTML = response.data.slice(0, 3).map((researchData, i) => `
+                            <div class="result-item bc-clickable" onclick="showBcDetails('research', ${i})" tabindex="0" title="Show details below" style="margin: 0.5rem 0; padding: 1rem; background: rgba(139, 92, 246, 0.05); border-radius: 8px;">
                                 <h5 style="margin: 0 0 0.5rem 0; color: var(--text-primary);">${researchData.query}</h5>
                                 <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
                                     ${researchData.total} articles found
@@ -1583,6 +1623,12 @@
         });
 
         // Initialize
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('bc-clickable')) {
+                e.target.click();
+            }
+        });
+
         document.addEventListener('DOMContentLoaded', async () => {
             console.log('🚀 Medical Research Hub initialized');
             
