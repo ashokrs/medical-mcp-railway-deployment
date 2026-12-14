@@ -1,14 +1,34 @@
 // Medical MCP Wrapper for Web Interface
 // This wraps the original MCP tools for use in the web API
 
+import superagent from "superagent";
 import {
-  getDrugByNDC,
-  getHealthIndicators,
-  searchDrugs,
-  searchPubMedArticles,
-  searchRxNormDrugs,
-  searchGoogleScholar,
+  getHealthIndicatorsCached,
+  searchDrugsCached,
+  searchPubMedArticlesCached,
+  searchRxNormDrugsCached,
+  searchGoogleScholarCached,
 } from "../mcp/utils.js";
+import { FDA_API_BASE, USER_AGENT } from "../mcp/constants.js";
+import type { DrugLabel } from "../mcp/types.js";
+
+// medical-mcp v2 dropped its NDC lookup (and the get-drug-details tool).
+// The web UI still offers drug details, so look the label up in openFDA here.
+async function getDrugByNDC(ndc: string): Promise<DrugLabel | null> {
+  const clean = ndc.trim().replace(/[^0-9-]/g, "");
+  if (!clean) return null;
+  try {
+    const res = await superagent
+      .get(`${FDA_API_BASE}/drug/label.json`)
+      .query({ search: `openfda.product_ndc:"${clean}"`, limit: 1 })
+      .set("User-Agent", USER_AGENT)
+      .timeout({ response: 15_000, deadline: 30_000 });
+    return res.body?.results?.[0] || null;
+  } catch (error: any) {
+    if (error?.status === 404) return null;
+    throw error;
+  }
+}
 
 // Type definitions for better type safety
 interface DrugResult {
@@ -71,7 +91,7 @@ export class MedicalMCPWrapper {
   // Search for drug information using FDA database
   async searchDrugs(query: string, limit: number = 10) {
     try {
-      const drugs = await searchDrugs(query, limit);
+      const { data: drugs } = await searchDrugsCached(query, limit);
 
       if (drugs.length === 0) {
         return {
@@ -146,7 +166,7 @@ export class MedicalMCPWrapper {
   // Get health statistics from WHO Global Health Observatory
   async getHealthStatistics(indicator: string, country?: string, limit: number = 10) {
     try {
-      const indicators = await getHealthIndicators(indicator, country);
+      const { data: indicators } = await getHealthIndicatorsCached(indicator, country);
 
       if (indicators.length === 0) {
         return {
@@ -187,7 +207,7 @@ export class MedicalMCPWrapper {
   // Search for medical research articles in PubMed
   async searchMedicalLiterature(query: string, maxResults: number = 10) {
     try {
-      const articles = await searchPubMedArticles(query, maxResults);
+      const { data: articles } = await searchPubMedArticlesCached(query, maxResults);
 
       if (articles.length === 0) {
         return {
@@ -223,7 +243,7 @@ export class MedicalMCPWrapper {
   // Search for drug information using RxNorm
   async searchDrugNomenclature(query: string) {
     try {
-      const drugs = await searchRxNormDrugs(query);
+      const { data: drugs } = await searchRxNormDrugsCached(query);
 
       if (drugs.length === 0) {
         return {
@@ -256,7 +276,7 @@ export class MedicalMCPWrapper {
   // Search for academic research articles using Google Scholar
   async searchGoogleScholar(query: string) {
     try {
-      const articles = await searchGoogleScholar(query);
+      const { data: articles } = await searchGoogleScholarCached(query);
 
       if (articles.length === 0) {
         return {
