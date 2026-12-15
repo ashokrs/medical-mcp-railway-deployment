@@ -777,7 +777,10 @@ function isDirectExecution(): boolean {
     const invoked = realpathSync(entry);
     return (
       invoked.endsWith(`${sep}build${sep}index.js`) ||
-      invoked.endsWith(`${sep}src${sep}index.ts`)
+      invoked.endsWith(`${sep}src${sep}index.ts`) ||
+      // This app vendors medical-mcp under mcp/ (npm run start:mcp / dev:mcp)
+      invoked.endsWith(`${sep}build${sep}mcp${sep}index.js`) ||
+      invoked.endsWith(`${sep}src${sep}mcp${sep}index.ts`)
     );
   } catch {
     return false;

@@ -82,7 +82,15 @@ export class CircuitBreaker {
       this.onSuccess();
       return result;
     } catch (error) {
-      this.onFailure(error);
+      // A 4xx answer (e.g. openFDA's 404 "No matches found") means the source is
+      // up and answered; only outages, timeouts, 5xx and 429 count as failures.
+      // Local fix to the vendored medical-mcp v2.1.0 code.
+      const status = (error as any)?.status;
+      if (typeof status === "number" && status >= 400 && status < 500 && status !== 429) {
+        this.onSuccess();
+      } else {
+        this.onFailure(error);
+      }
       throw error;
     }
   }
