@@ -16,3 +16,5 @@ railway.toml
 *.sh
 *.md
 !README.md
+demoVideos/
+*.mp4
