@@ -90,7 +90,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-line/70 bg-paper/80 backdrop-blur-xl">
+      {/* The bar always uses the dark palette (class "dark" scopes it), so it reads as one piece with the hero. */}
+      <header className="dark sticky top-0 z-30 border-b border-white/10 bg-[#061015]/85 text-ink backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-3 px-4 md:px-8">
           <button onClick={() => go("ask")} className="flex items-center gap-2" aria-label="MedEvidence home">
             <img src="/favicon.svg" alt="" className="h-7 w-7" />
