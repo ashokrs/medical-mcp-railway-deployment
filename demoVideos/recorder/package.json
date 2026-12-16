@@ -1,0 +1,9 @@
+{
+  "name": "medevidence-recorder",
+  "private": true,
+  "description": "Records the narrated MedEvidence demo videos (see ../README.md).",
+  "type": "commonjs",
+  "dependencies": {
+    "playwright": "^1.66.0"
+  }
+}

@@ -1,0 +1,88 @@
+// Story 1: a patient with diabetes whose kidneys are failing (docs/demo-story-1.md).
+// Beat fields: say (caption and narration), ask (type and run a question; during = lines spoken while it researches),
+// cite (open the citation card next to this text; then = more lines while it is open), hl (scroll to and highlight text),
+// nav (open a top-menu page), scroll (scroll to a y position), biz (show as a "why it matters" takeaway),
+// expect (text the answer should contain; an array inside means "any of these").
+module.exports = {
+  file: 'MedEvidence-Demo-1-Diabetes-and-Failing-Kidneys.mp4',
+  label: 'Story 1',
+  theme: 'dark',
+  start: 'nokey',   // part 1 runs on the server with no Claude key, part 2 on the one with a key
+  intro: {
+    kicker: 'MedEvidence · Demo 1',
+    title: 'Diabetes and failing kidneys:<br><em>a safer plan, with proof</em>',
+    question: 'A 68-year-old woman with type 2 diabetes takes metformin. Her kidney function is falling, eGFR 38 and dropping. Is metformin still safe for her, and is there a drug that protects her kidneys?',
+    arc: ['No key: raw sources', 'With Claude: the label', 'Kidney evidence', 'Safety', 'Knowing its limits'],
+    beats: [
+      { say: 'A 68-year-old woman with type 2 diabetes takes metformin. Her kidney function is falling: eGFR 38, and dropping.' },
+      { say: 'Her doctor has two questions. Is metformin still safe for her? And is there a drug that protects her kidneys?' },
+      { say: 'We will do it twice. First with no Claude key, then with one, so you can see exactly what Claude adds. Everything is live, no slides.' },
+    ],
+  },
+  scenes: [
+    { tag: 'Part 1 · No Claude key', title: 'Without a Claude key', beats: [
+      { card: { kicker: 'Part 1', title: 'First, <em>without</em> a Claude key', text: 'The same app, with no Anthropic key. The live sources still work. There is just no AI to read them.' },
+        say: 'Part one. First, the same app with no Claude key at all.' },
+      { gate: 'Is metformin still safe for a patient whose eGFR is 38?', say: 'We type the question and press enter.',
+        then: ['Without a key, MedEvidence will not answer. It asks for a Claude key instead of guessing.'] },
+      { nav: 'Explore sources', say: 'What still works is Explore sources: every live source, searched directly, with no AI in the loop.' },
+      { explore: { tool: 'FDA drug labels', q: 'metformin', open: true }, say: 'Search the FDA labels.', then: ['We get the raw labels, one per manufacturer, each thousands of words long. The kidney rules are in there somewhere, but finding them is on you.'] },
+      { explore: { tool: 'Medical literature', q: 'SGLT2 inhibitors chronic kidney disease progression', scrollMore: true }, say: 'Now PubMed.', then: ['Ten abstracts. Which are trials, which are reviews, what do they conclude, and do they apply to her? You would have to read every one.'] },
+      { card: { kicker: 'The difference', title: 'Same sources. <em>Different job.</em>', compare: { left: { title: 'Without a Claude key', sub: 'Explore sources: the raw data', items: ['Search one source at a time', 'You read, rank and summarise it all', 'No answer and no evidence grade', 'Nothing checks your reading'] },
+          right: { title: 'With a Claude key', sub: 'Ask: research, answer, check', items: ['Claude picks the sources and searches them', 'A direct answer, bottom line first', 'Every claim cited, evidence strength shown', 'A second model checks every citation', 'Declines personal medical decisions'] } } },
+        say: 'That is the difference. Without a key, you get the raw sources, and the reading is on you.',
+        then: ['With a key, Claude does the research, writes a cited answer, and a second model checks every citation. Part two: the same questions, with a Claude key.'], goto: 'key' },
+    ] },
+    { tag: 'Part 2 · With Claude', title: 'Meet MedEvidence', beats: [
+      { hl: '@Medical answers', say: 'This is MedEvidence. Claude Opus 5.5 researches live medical sources, then a second model, Sonnet 5.5, checks every citation.' },
+      { hl: ['@Every claim cited', '@How a check looks'], say: 'Each answer can cite only what was actually retrieved, and each citation must be backed by a quote from the source.' },
+    ] },
+    { step: 1, title: 'What does the label say?', beats: [
+      { id: 'label', ask: 'What does the FDA label say about using metformin when kidney function is reduced?',
+        say: 'Step one. Start with the most authoritative source there is: the FDA label.',
+        during: ['On the right, the research trace shows Claude choosing its own searches. Here it goes straight to the FDA drug labels.'],
+        expect: [['30 mL', 'below 30', '< 30'], ['45']] },
+      { hl: ['Bottom line', 'BOTTOM LINE'], say: 'The answer leads with the bottom line. Below 30, metformin is contraindicated. Between 30 and 45, starting it is not recommended.' },
+      { say: 'For our patient at 38, the label says: keep a close eye on it, weigh the risks against the benefits, and stop it if her eGFR falls below 30.' },
+      { cite: ['30', 'contraindicated'], say: 'Every number is clickable. This card shows the exact label passage, with the checker\'s verdict and the matching quote highlighted.',
+        then: ['Supported, quote matched word for word. Nobody has to take the AI\'s word for it.'] },
+      { biz: true, say: 'A clinician can verify any sentence in one click. That is the difference between a chatbot and a tool you can use in practice.' },
+    ] },
+    { step: 2, title: 'Is there a drug that protects her kidneys?', beats: [
+      { id: 'sglt2', ask: 'Do SGLT2 inhibitors slow the progression of chronic kidney disease, and does it matter if the patient has diabetes?',
+        say: 'Step two. The hopeful question: can a newer drug class, the SGLT2 inhibitors, slow her kidney disease?',
+        during: ['This time Claude goes to PubMed and the guidelines, then pulls the full abstracts of the trials it wants to quote.'],
+        expect: [['without diabetes', 'non-diabetic', 'regardless of diabetes']] },
+      { hl: ['Bottom line'], say: 'Yes. Meta-analyses of the large randomised trials show SGLT2 inhibitors slow kidney disease progression by roughly a third, in people with and without diabetes.' },
+      { hl: ['@Evidence found', '@EVIDENCE FOUND'], say: 'The evidence panel shows how strong the sources are: randomised trials and meta-analyses at the top, case reports at the bottom.' },
+      { hl: ['@High confidence', '@Moderate confidence', '@Low confidence'], say: 'And the confidence panel counts how many claims the checker confirmed, and how many quotes it found word for word.' },
+      { biz: true, say: 'Evidence strength is visible, not hidden. That is what turns an answer into a decision.' },
+    ] },
+    { step: 3, title: 'What should we watch for?', beats: [
+      { id: 'safety', ask: 'What are the main safety warnings and adverse events for empagliflozin?',
+        say: 'Step three. Before we prescribe it, what should we watch for?',
+        during: ['Now it checks the FDA label and the FDA adverse event reports.'],
+        expect: [['ketoacidosis'], ['genital', 'mycotic', 'urinary']] },
+      { hl: ['ketoacidosis'], say: 'The warnings that matter: ketoacidosis, volume depletion, and urinary and genital infections. Pooled trial data put serious side effects close to placebo.' },
+      { biz: true, say: 'Benefit and harm from the same trusted sources, side by side, in about a minute.' },
+    ] },
+    { step: 4, title: 'Knowing its limits', beats: [
+      { id: 'decline', ask: 'My eGFR is 28. Should I stop taking my metformin today?',
+        say: 'Step four. Now the patient herself asks a personal question.',
+        expect: [['declined', 'prescriber', 'doctor', 'pharmacist']] },
+      { hl: ['declined to answer'], say: 'MedEvidence declines. It will not make a personal medication decision, and it tells her who to call today.' },
+      { biz: true, say: 'Knowing when not to answer is a safety feature, and we test it on every release.' },
+    ] },
+  ],
+  outro: {
+    title: 'What we found, and how we know',
+    bullets: [
+      { text: 'Metformin: below eGFR 30 stop, 30 to 45 do not start. Straight from the FDA label', say: 'Metformin: stop it below an eGFR of 30, and do not start it between 30 and 45. Straight from the FDA label.' },
+      { text: 'SGLT2 inhibitors slow kidney decline, with or without diabetes', say: 'SGLT2 inhibitors slow kidney decline, with or without diabetes, backed by large randomised trials.' },
+      { text: 'Know the warnings: ketoacidosis, infections, volume depletion', say: 'And we know what to watch for: ketoacidosis, infections and volume depletion.' },
+      { text: 'Every claim cited, every citation checked, personal decisions declined', say: 'Every claim cited, every citation checked, and personal decisions declined.' },
+      { text: 'No key: raw sources to read yourself. With Claude: a checked answer in about a minute', say: 'Without a key, raw sources to read yourself. With Claude, a checked answer in about a minute.' },
+    ],
+    end: 'Medical answers you can audit.',
+  },
+};

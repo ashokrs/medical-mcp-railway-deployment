@@ -94,3 +94,7 @@ public/favicon.svg
 
 # Eval run history stays local; public/report.json is the published copy.
 eval/results/
+
+# Demo videos are large; they stay local (re-record with demoVideos/recorder)
+demoVideos/*.mp4
+*.mp4

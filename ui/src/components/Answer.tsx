@@ -107,9 +107,10 @@ function Line({ text, ctx }: { text: string; ctx: Ctx }) {
 }
 
 function inline(text: string, ctx: Ctx, claim?: ClaimCheck): ReactNode[] {
-  const parts = text.split(/(\*\*[^*]+\*\*|\[S\d+(?:\s*[,;]\s*S\d+)*\])/g);
+  const parts = text.split(/(\*\*[^*]+?\*\*|\[S\d+(?:\s*[,;]\s*S\d+)*\])/g);
   return parts.map((part, i) => {
-    if (part.startsWith("**") && part.endsWith("**")) return <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>;
+    // Bold text can hold citations too ("**Rates by group [S10]:**"), so render its inside the same way.
+    if (part.startsWith("**") && part.endsWith("**")) return <strong key={i} className="font-semibold">{inline(part.slice(2, -2), ctx, claim)}</strong>;
     if (/^\[S\d/.test(part))
       return (
         <span key={i} className="whitespace-nowrap">
