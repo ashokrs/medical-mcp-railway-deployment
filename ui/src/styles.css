@@ -56,14 +56,14 @@
 }
 
 .dark {
-  --paper: #0d1117;
-  --surface: #141a22;
-  --sunken: #0a0e13;
+  --paper: #061114;
+  --surface: #0b1a1e;
+  --sunken: #071417;
   --ink: #e9e6df;
   --ink-2: #aeb4bc;
   --ink-3: #737a84;
-  --line: #262e39;
-  --accent: #5cc2b4;
+  --line: #18303a;
+  --accent: #5eead4;
   --accent-soft: #15302f;
   --gold: #e3b54a;
   --ok: #5fc08a;
@@ -208,6 +208,19 @@ mark.quote { background: color-mix(in oklab, var(--gold) 28%, transparent); colo
 }
 .glow-card:hover::before { opacity: 1; }
 .glow-card:hover { border-color: color-mix(in oklab, var(--accent) 40%, var(--line)); box-shadow: 0 20px 50px -25px color-mix(in oklab, var(--accent) 45%, transparent); }
+
+/* Run screen accents */
+.aurora-busy span { animation-duration: 7s !important; }
+.accent-top::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, #2dd4bf 20%, #a7f3d0 50%, #fbbf24 80%, transparent);
+}
+.accent-top-busy::before { background-size: 200% 100%; animation: shimmer 2.4s linear infinite; }
+.skeleton-line {
+  background: linear-gradient(90deg, var(--sunken) 0%, color-mix(in oklab, var(--accent) 18%, var(--sunken)) 50%, var(--sunken) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.8s linear infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }

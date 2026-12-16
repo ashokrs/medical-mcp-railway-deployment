@@ -19,18 +19,28 @@ export function RunView({ run, onStop, onRetry, onUnlock }: { run: Run; onStop: 
   }, [run.sources, run.verification, run.answer]);
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] px-4 pb-24 pt-6 md:px-8 md:pt-10">
-      <motion.h1
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="max-w-[46rem] font-serif text-[1.65rem] font-medium leading-tight tracking-[-0.01em] text-ink md:text-[2.1rem]"
-      >
-        {run.question}
-      </motion.h1>
+    <div className="w-full pb-24">
+      {/* The question sits in the same dark green band as the landing hero ("dark" scopes the palette). */}
+      <section className="hero-band dark relative overflow-hidden text-ink">
+        <div className={cx("aurora", running && "aurora-busy")} aria-hidden>
+          <span className="a1" />
+          <span className="a2" />
+          <span className="a3" />
+        </div>
+        <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden />
+        <div className="relative mx-auto max-w-[1200px] px-4 pb-8 pt-8 md:px-8 md:pb-10 md:pt-12">
+          <motion.h1
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="max-w-[48rem] font-serif text-[1.75rem] font-medium leading-[1.1] tracking-[-0.015em] text-white md:text-[2.5rem]"
+          >
+            {run.question}
+          </motion.h1>
+          <PhaseRail run={run} onStop={onStop} />
+        </div>
+      </section>
 
-      <PhaseRail run={run} onStop={onStop} />
-
-      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mx-auto mt-8 grid max-w-[1200px] gap-8 px-4 md:px-8 lg:grid-cols-[minmax(0,1fr)_360px]">
         <main className="min-w-0">
           {run.status === "error" && <ErrorCard run={run} onRetry={onRetry} onUnlock={onUnlock} />}
           {(run.declined || text.trimStart().startsWith("DECLINE:")) && <Declined text={run.declineReason || text.replace(/^\s*DECLINE:\s*/, "")} />}
@@ -38,7 +48,7 @@ export function RunView({ run, onStop, onRetry, onUnlock }: { run: Run; onStop: 
           {!showAnswer && running && !run.declined && <AnswerPlaceholder phase={run.phase} />}
 
           {showAnswer && (
-            <article className="rounded-2xl border border-line bg-surface px-5 py-6 shadow-[0_1px_0_rgba(0,0,0,0.02),0_12px_40px_-24px_rgba(0,0,0,0.25)] md:px-9 md:py-8">
+            <article className="accent-top relative overflow-hidden rounded-2xl border border-line bg-surface px-5 py-6 shadow-[0_1px_0_rgba(0,0,0,0.02),0_24px_60px_-30px_color-mix(in_oklab,var(--accent)_35%,transparent)] md:px-9 md:py-8">
               <div className="mb-4 flex items-center gap-2 font-sans">
                 <span className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-ink-3">Answer</span>
                 {run.verification && (
@@ -98,14 +108,14 @@ export function RunView({ run, onStop, onRetry, onUnlock }: { run: Run; onStop: 
 
 function AnswerPlaceholder({ phase }: { phase: Run["phase"] }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface px-5 py-6 md:px-9 md:py-8">
+    <div className="accent-top accent-top-busy relative overflow-hidden rounded-2xl border border-line bg-surface px-5 py-6 md:px-9 md:py-8">
       <div className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-ink-3">Answer</div>
       <p className="mt-3 text-sm text-ink-3">
         {phase === "researching" ? "The answer is written once the research is done. Watch the trace on the right." : "Writing…"}
       </p>
       <div className="mt-5 space-y-3">
         {[92, 100, 84, 96, 70].map((w, i) => (
-          <div key={i} className="h-3 animate-pulse rounded-full bg-sunken" style={{ width: `${w}%`, animationDelay: `${i * 120}ms` }} />
+          <div key={i} className="skeleton-line h-3 rounded-full" style={{ width: `${w}%`, animationDelay: `${i * 120}ms` }} />
         ))}
       </div>
     </div>
