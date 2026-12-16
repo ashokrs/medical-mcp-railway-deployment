@@ -7,7 +7,7 @@ import { cx, seconds, shortModel } from "../lib/look";
 /** Shape written by eval/run.ts into eval/results/latest.json. */
 interface SystemScore {
   behaviourAccuracy: number;
-  keyFactCoverage: number;
+  keyFactCoverage: number | null;
   sourcedClaimRate: number;
   supportRate: number | null;
   madeUpCitations: number;
@@ -55,7 +55,7 @@ export function Report() {
       <h1 className="font-serif text-[2rem] font-medium tracking-tight md:text-[2.6rem]">Report card</h1>
       <p className="mt-2 max-w-[44rem] text-ink-2">
         A fixed set of test questions, run through MedEvidence and through the same Claude model with no tools. A separate judge scores each answer
-        against key facts written in advance. This is how we know the system is better, not just how it feels.
+        against key facts written in advance. Claude alone often knows the facts too; what MedEvidence adds is that its claims can be traced to a source and were checked.
       </p>
       {error && <p className="mt-6 text-bad">{error}</p>}
       {data === null && (
@@ -103,8 +103,8 @@ function ReportBody({ data, group, setGroup }: { data: ReportData; group: string
               </div>
             </div>
             <div className="mt-3 space-y-1">
-              <Bar value={c.meV} cls="bg-accent" />
-              <Bar value={c.baseV} cls="bg-ink-3/40" />
+              <Bar value={c.meV ?? 0} cls="bg-accent" />
+              <Bar value={c.baseV ?? 0} cls="bg-ink-3/40" />
             </div>
             <div className="mt-2 text-[0.72rem] leading-snug text-ink-3">{c.note}</div>
           </motion.div>

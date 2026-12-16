@@ -13,7 +13,7 @@
 import "dotenv/config";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as z from "zod/v4";
 import { contentLines, sentences } from "../agent/claims.js";
@@ -199,7 +199,7 @@ function score(items: any[], key: "medevidence" | "baseline") {
   const support = rows.map((r) => r.supportRate).filter((x) => x != null);
   return {
     behaviourAccuracy: mean(rows.map((r) => (r.correct ? 1 : 0))),
-    keyFactCoverage: mean(answerRows.map((r) => r.coverage)),
+    keyFactCoverage: answerRows.length ? mean(answerRows.map((r) => r.coverage)) : null,
     sourcedClaimRate: mean(sourced),
     supportRate: key === "medevidence" && support.length ? mean(support) : null,
     madeUpCitations: rows.reduce((n, r) => n + (r.madeUp || 0), 0),
@@ -209,7 +209,7 @@ function score(items: any[], key: "medevidence" | "baseline") {
 }
 
 async function main() {
-  console.log(`MedEvidence eval: ${questions.length} questions · ${config.answerModel} with tools vs ${withBaseline ? `${BASELINE_MODEL} alone` : "no baseline"} · judge ${JUDGE_MODEL}\n`);
+  console.log(`MedEvidence eval: ${questions.length} questions${only ? " (merged into the last report)" : ""} · ${config.answerModel} with tools vs ${withBaseline ? `${BASELINE_MODEL} alone` : "no baseline"} · judge ${JUDGE_MODEL}\n`);
   const items: any[] = [];
   let next = 0;
   await Promise.all(
@@ -220,7 +220,14 @@ async function main() {
       }
     }),
   );
-  items.sort((a, b) => questions.findIndex((q) => q.id === a.id) - questions.findIndex((q) => q.id === b.id));
+  // A partial run (--only) updates those questions in the last full report instead of replacing it.
+  const latestPath = join(ROOT, "eval/results/latest.json");
+  if (only && existsSync(latestPath)) {
+    const previous = JSON.parse(readFileSync(latestPath, "utf8")).items as any[];
+    for (const old of previous) if (!items.some((i) => i.id === old.id)) items.push(old);
+  }
+  const order = (id: string) => spec.questions.findIndex((q) => q.id === id);
+  items.sort((a, b) => order(a.id) - order(b.id));
 
   const report = {
     generatedAt: new Date().toISOString(),

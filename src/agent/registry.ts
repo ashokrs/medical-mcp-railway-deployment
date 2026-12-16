@@ -48,7 +48,8 @@ export class SourceRegistry {
   private byKey = new Map<string, SourceRecord>();
 
   add(source: NewSource, toolCallId: string): SourceRecord {
-    const key = (source.url || `${source.origin}:${source.title}`).toLowerCase();
+    // One WHO indicator page covers every country, so statistics are told apart by title (which names the country).
+    const key = (source.kind === "statistic" || !source.url ? `${source.origin}:${source.title}` : source.url).toLowerCase();
     const existing = this.byKey.get(key);
     const passage = clip(source.passage, MAX_PASSAGE[source.kind] ?? MAX_PASSAGE['default']!);
     if (existing) {

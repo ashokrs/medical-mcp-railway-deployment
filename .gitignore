@@ -91,3 +91,6 @@ public/assets/
 public/favicon.svg
 .vercel
 .env*
+
+# Eval run history stays local; public/report.json is the published copy.
+eval/results/
