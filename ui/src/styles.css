@@ -1,0 +1,130 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Clinical editorial: warm paper, ink, one deep teal accent, and three verdict colours. */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader Variable", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+}
+
+:root {
+  --paper: #f7f5f0;
+  --surface: #fffefb;
+  --sunken: #efece5;
+  --ink: #16191d;
+  --ink-2: #4a4f57;
+  --ink-3: #868b93;
+  --line: #e2ded5;
+  --accent: #0f5c5c;
+  --accent-soft: #dcebe8;
+  --gold: #c8961e;
+  --ok: #2c7a4b;
+  --ok-soft: #e1f0e6;
+  --warn: #a86b12;
+  --warn-soft: #f8ecd6;
+  --bad: #b03a32;
+  --bad-soft: #f7e1de;
+  color-scheme: light;
+}
+
+.dark {
+  --paper: #0d1117;
+  --surface: #141a22;
+  --sunken: #0a0e13;
+  --ink: #e9e6df;
+  --ink-2: #aeb4bc;
+  --ink-3: #737a84;
+  --line: #262e39;
+  --accent: #5cc2b4;
+  --accent-soft: #15302f;
+  --gold: #e3b54a;
+  --ok: #5fc08a;
+  --ok-soft: #12291d;
+  --warn: #e2a64a;
+  --warn-soft: #2e2312;
+  --bad: #f07a6f;
+  --bad-soft: #321716;
+  color-scheme: dark;
+}
+
+html, body, #root { min-height: 100%; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* A very faint grid behind the page, like lab notebook paper. */
+.paper-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--line) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--line) 45%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse at top, black 30%, transparent 75%);
+}
+
+.shimmer-text {
+  background: linear-gradient(90deg, var(--ink-3) 0%, var(--ink) 40%, var(--ink-3) 80%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2.2s linear infinite;
+}
+
+.caret::after {
+  content: "";
+  display: inline-block;
+  width: 0.5ch;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--accent);
+  animation: blink 1s steps(2) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Sentence marks from the citation check. */
+.claim { border-radius: 3px; transition: background-color 0.2s; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.marks .claim-supported { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-color: color-mix(in oklab, var(--ok) 70%, transparent); }
+.marks .claim-partial { text-decoration-line: underline; text-decoration-style: dashed; text-decoration-color: var(--warn); }
+.marks .claim-unsupported { text-decoration-line: underline; text-decoration-style: wavy; text-decoration-color: var(--bad); }
+.claim-active { background: var(--accent-soft); }
+
+mark.quote { background: color-mix(in oklab, var(--gold) 28%, transparent); color: inherit; border-radius: 2px; padding: 0 1px; }
+
+.scrollbar-thin { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}

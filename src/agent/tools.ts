@@ -258,7 +258,7 @@ async function runDrugLabels(input: z.infer<typeof INPUTS.search_drug_labels>): 
     const generic = label.openfda?.generic_name?.[0];
     const maker = label.openfda?.manufacturer_name?.[0];
     const sections = LABEL_SECTIONS.filter(([key]) => label[key]?.[0])
-      .map(([key, title]) => `${title}: ${clip(label[key][0], 380)}`)
+      .map(([key, title]) => `${title}: ${clip(label[key][0], key === "dosage_and_administration" || key.startsWith("warnings") ? 1500 : 800)}`)
       .join("\n");
     const setId = label.set_id;
     return {

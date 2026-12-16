@@ -405,9 +405,15 @@ app.get('*', (_req, res) => {
 });
 
 // Start server
-app.listen(PORT, '0.0.0.0', () => {
-    console.log(`🏥 Medical MCP Web API Server running on port ${PORT}`);
-    console.log(`🌐 Health check: http://localhost:${PORT}/health`);
-    console.log(`📱 Frontend: http://localhost:${PORT}`);
-    console.log(`🔧 Available tools: ${medicalMCP.getAvailableTools().length}`);
-});
+// On Vercel the platform runs the app as a function and calls it directly, so only listen elsewhere.
+const HOST = process.env['HOST'] || '0.0.0.0';
+if (!process.env['VERCEL']) {
+    app.listen(PORT, HOST, () => {
+        console.log(`🏥 Medical MCP Web API Server running on port ${PORT}`);
+        console.log(`🌐 Health check: http://localhost:${PORT}/health`);
+        console.log(`📱 Frontend: http://localhost:${PORT}`);
+        console.log(`🔧 Available tools: ${medicalMCP.getAvailableTools().length}`);
+    });
+}
+
+export default app;

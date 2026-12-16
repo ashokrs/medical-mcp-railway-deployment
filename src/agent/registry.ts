@@ -40,7 +40,8 @@ export interface SourceRecord {
 
 export type NewSource = Omit<SourceRecord, "id" | "toolCallId">;
 
-const MAX_PASSAGE = 2400;
+/** Labels carry many sections, so they get more room than an abstract. */
+const MAX_PASSAGE: Record<string, number> = { label: 7000, default: 3000 };
 
 export class SourceRegistry {
   private records: SourceRecord[] = [];
@@ -49,7 +50,7 @@ export class SourceRegistry {
   add(source: NewSource, toolCallId: string): SourceRecord {
     const key = (source.url || `${source.origin}:${source.title}`).toLowerCase();
     const existing = this.byKey.get(key);
-    const passage = clip(source.passage, MAX_PASSAGE);
+    const passage = clip(source.passage, MAX_PASSAGE[source.kind] ?? MAX_PASSAGE['default']!);
     if (existing) {
       // A later, fuller look at the same item (e.g. the whole abstract) replaces the short one.
       if (passage.length > existing.passage.length) existing.passage = passage;

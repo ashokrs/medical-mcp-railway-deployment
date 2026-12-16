@@ -84,3 +84,8 @@ $RECYCLE.BIN/
 
 # Windows shortcuts
 *.lnk
+
+# Built MedEvidence page (npm run build:ui writes these into public/)
+public/index.html
+public/assets/
+public/favicon.svg

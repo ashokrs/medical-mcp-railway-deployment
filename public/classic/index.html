@@ -1924,17 +1924,9 @@
             });
         });
 
-        // Service worker registration for PWA capabilities
+        // The old offline cache served stale pages; remove any worker a browser still has.
         if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js')
-                    .then((registration) => {
-                        console.log('SW registered: ', registration);
-                    })
-                    .catch((registrationError) => {
-                        console.log('SW registration failed: ', registrationError);
-                    });
-            });
+            navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister()));
         }
     </script>
 </body>
