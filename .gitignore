@@ -84,3 +84,13 @@ $RECYCLE.BIN/
 
 # Windows shortcuts
 *.lnk
+
+# Built MedEvidence page (npm run build:ui writes these into public/)
+public/index.html
+public/assets/
+public/favicon.svg
+.vercel
+.env*
+
+# Eval run history stays local; public/report.json is the published copy.
+eval/results/

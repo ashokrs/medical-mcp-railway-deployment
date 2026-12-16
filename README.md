@@ -1,3 +1,20 @@
+# MedEvidence (web app)
+
+Live demo: https://medicalmcp.vercel.app (unlock with the demo password, or paste your own Anthropic key).
+
+MedEvidence answers medical questions from live sources and checks its own citations:
+
+- **Answer engine** (`src/agent/`): Claude Opus 5.5 plans and calls 8 source tools (PubMed, FDA labels, FAERS, ClinicalTrials.gov, guidelines, WHO, RxNorm) and writes an answer that may cite only sources it retrieved.
+- **Trust layer**: Claude Sonnet 5.5 checks every cited claim against its passage and must quote it; code confirms the quote is really there. The result is a per-claim verdict, evidence tiers and a confidence level.
+- **Page** (`ui/`, built into `public/`): live research trace, clickable citations, confidence panel, Explore, Report card and How it works. The old page is at `/classic/`.
+- **Eval** (`eval/questions.json`, `npm run eval`): 30 questions, MedEvidence vs Claude alone, scored by a judge model; results feed the Report card.
+
+Run locally: put `ANTHROPIC_API_KEY` and `DEMO_PASSWORD` in `.env`, then `npm install && npm run build && npm start` and open http://localhost:3000. Ask from the terminal with `npm run ask -- "your question"`.
+
+Deploy: `./deploy-2-vercel.sh` (see `docs/vercel-setup.md`). Demo walkthrough: `docs/demo-script.md`.
+
+---
+
 # Medical MCP Server
 
 A Model Context Protocol (MCP) server that provides comprehensive medical information by querying multiple authoritative medical APIs including FDA, WHO, PubMed, and RxNorm.

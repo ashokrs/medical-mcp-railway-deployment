@@ -1,0 +1,18 @@
+# Keep the upload small and private: Vercel builds from source, so leave out local builds, secrets and old deploy files.
+node_modules/
+build/
+logs/
+.env
+.env.*
+.DS_Store
+*.backup
+*.port-fix-backup
+claude-desktop-config.json
+eval/results/
+docs/
+Dockerfile
+docker-compose.yml
+railway.toml
+*.sh
+*.md
+!README.md
