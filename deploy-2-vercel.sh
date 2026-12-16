@@ -12,7 +12,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-PROJECT="${VERCEL_PROJECT:-medevidence}"
+PROJECT="${VERCEL_PROJECT:-medicalmcp}"
 MODE=prod; SYNC=0
 for a in "$@"; do
   case "$a" in

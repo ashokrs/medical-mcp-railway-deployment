@@ -10,7 +10,7 @@ MedEvidence runs on Vercel as one Express function (`src/server.ts`) plus the bu
    npm i -g vercel
    ```
 
-2. Run the deploy script once. It opens a browser to sign you in and creates the project `medevidence`:
+2. Run the deploy script once. It opens a browser to sign you in and creates the project `medicalmcp`:
 
    ```bash
    ./deploy-2-vercel.sh --preview

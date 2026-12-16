@@ -89,3 +89,5 @@ $RECYCLE.BIN/
 public/index.html
 public/assets/
 public/favicon.svg
+.vercel
+.env*
