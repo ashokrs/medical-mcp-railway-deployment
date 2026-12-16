@@ -63,7 +63,17 @@ app.use(express.urlencoded({ extended: true }));
 app.use(medEvidenceRoutes());
 
 // Serve static files from public directory
-app.use(express.static(join(__dirname, '../../public')));
+// Hashed files under /assets never change, so they can be cached for a year. Pages must always be
+// re-checked: on Vercel every file has the same timestamp, so an ETag built from size and time stayed
+// the same across deploys and browsers kept showing the previous page.
+app.use(express.static(join(__dirname, '../../public'), {
+    etag: false,
+    lastModified: false,
+    setHeaders: (res, path) => {
+        if (path.includes(`${'/'}assets${'/'}`)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        else res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    },
+}));
 
 // Health check endpoint
 app.get('/health', (_req, res) => {
@@ -401,7 +411,8 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
 
 // Catch-all handler for SPA
 app.get('*', (_req, res) => {
-    res.sendFile(join(__dirname, '../../public/index.html'));
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.sendFile(join(__dirname, '../../public/index.html'), { etag: false, lastModified: false });
 });
 
 // Start server
