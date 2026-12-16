@@ -77,7 +77,8 @@ function friendlyError(err: any): { message: string; code?: string } {
 export async function ask(question: string, emit: (e: AskEvent) => void, opts: AskOptions = {}): Promise<AskResult | undefined> {
   const started = Date.now();
   const deadline = started + config.deadlineMs;
-  const client = new Anthropic(opts.apiKey ? { apiKey: opts.apiKey } : {});
+  // Busy-account 429s and overloads are retried with backoff by the SDK.
+  const client = new Anthropic({ maxRetries: 4, ...(opts.apiKey ? { apiKey: opts.apiKey } : {}) });
   const registry = new SourceRegistry();
   const answerUsage = emptyUsage();
   const messages: BetaMessageParam[] = [{ role: "user", content: question }];

@@ -87,8 +87,8 @@ export async function postJson<T = any>(url: string, body: unknown): Promise<T> 
 }
 
 export async function getReport(): Promise<any | null> {
-  const r = await fetch("/api/report");
-  if (r.status === 404) return null;
+  const r = await fetch("/report.json", { cache: "no-store" });
+  if (r.status === 404 || !(r.headers.get("content-type") || "").includes("json")) return null;
   if (!r.ok) throw new Error(`Server answered ${r.status}`);
   return r.json();
 }

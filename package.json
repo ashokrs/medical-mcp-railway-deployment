@@ -24,7 +24,8 @@
     "ask": "node build/cli/ask.js",
     "build:server": "tsc",
     "build:ui": "vite build --config ui/vite.config.ts",
-    "dev:ui": "vite --config ui/vite.config.ts"
+    "dev:ui": "vite --config ui/vite.config.ts",
+    "eval": "LOG_LEVEL=ERROR node build/eval/run.js"
   },
   "bin": {
     "medical-mcp": "build/mcp/index.js",
